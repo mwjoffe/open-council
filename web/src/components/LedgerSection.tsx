@@ -11,6 +11,7 @@ import type {
   MotionRecord,
 } from '../types';
 import type { ThemeMode } from './TopNav';
+import { getVoteRollCall, type RollCallSubMotion } from '../api';
 import {
   appTypeLabel,
   classifyVote,
@@ -96,17 +97,6 @@ function FilterInput({
   );
 }
 
-interface RollCallSubMotion {
-  meeting_date: string;
-  committee: string;
-  action: string;
-  description: string;
-  result: string;
-  yes: string[];
-  no: string[];
-  absent: string[];
-}
-
 export function SubMotionBreakdown({
   agendaItem,
   voterName,
@@ -119,11 +109,7 @@ export function SubMotionBreakdown({
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/votes/${encodeURIComponent(agendaItem)}/roll-call`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Roll-call breakdown unavailable');
-        return res.json();
-      })
+    getVoteRollCall(agendaItem)
       .then((data) => {
         if (active) setSubMotions(Array.isArray(data?.sub_motions) ? data.sub_motions : []);
       })
